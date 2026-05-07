@@ -1,0 +1,858 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daily Hard Quantitative Quiz</title>
+  <style>
+    :root {
+      --bg: #f4f7f5;
+      --panel: #ffffff;
+      --ink: #142126;
+      --muted: #5f7076;
+      --line: #dde7e0;
+      --accent: #126b5f;
+      --accent-dark: #0c4e46;
+      --gold: #c27a22;
+      --bad: #b3261e;
+      --good: #19743d;
+      --bad-bg: #fff0ed;
+      --good-bg: #e8f6ed;
+      --shadow: 0 22px 64px rgba(26, 41, 34, 0.14);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, rgba(18, 107, 95, .11), rgba(194, 122, 34, .1)), var(--bg);
+      color: var(--ink);
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    button, input { font: inherit; }
+
+    .app {
+      width: min(1220px, calc(100% - 32px));
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 28px 0;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 22px;
+      align-items: start;
+    }
+
+    .main, .side {
+      background: rgba(255, 255, 255, .95);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .main { padding: 24px; }
+    .side { padding: 20px; position: sticky; top: 24px; }
+
+    .top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+
+    h1 {
+      margin-bottom: 0;
+      font-size: clamp(2rem, 5vw, 4.1rem);
+      line-height: .98;
+      letter-spacing: 0;
+    }
+
+    .ghost {
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+      font-size: 1.25rem;
+    }
+
+    .start {
+      margin-top: 24px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: end;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    label {
+      display: block;
+      color: var(--muted);
+      font-size: .78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      min-height: 46px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 13px;
+      color: var(--ink);
+      background: #fff;
+    }
+
+    .stats {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .stats div {
+      padding: 13px;
+      border-right: 1px solid var(--line);
+      background: #fbfcfa;
+    }
+
+    .stats div:last-child { border-right: 0; }
+
+    .stats span, .row span, .mini span {
+      display: block;
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .stats strong {
+      display: block;
+      margin-top: 5px;
+      font-size: 1.04rem;
+    }
+
+    .track {
+      height: 10px;
+      margin: 18px 0 22px;
+      border-radius: 999px;
+      background: #e4ebe5;
+      overflow: hidden;
+    }
+
+    .bar {
+      width: 1%;
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width .2s ease;
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 24px;
+      background: #fff;
+    }
+
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 16px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 6px 10px;
+      background: #e8f3f0;
+      color: var(--accent-dark);
+      font-size: .76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    #question {
+      min-height: 88px;
+      margin-bottom: 22px;
+      font-size: clamp(1.35rem, 3vw, 2.25rem);
+      line-height: 1.24;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .option {
+      min-height: 62px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #f9fbf7;
+      color: var(--ink);
+      cursor: pointer;
+      text-align: left;
+      font-weight: 800;
+      font-size: 1.03rem;
+    }
+
+    .option:hover:not(:disabled) { border-color: var(--accent); }
+    .option:disabled { cursor: default; }
+    .option.correct { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+    .option.incorrect { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+
+    .feedback {
+      min-height: 112px;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px dashed transparent;
+      border-radius: 8px;
+      line-height: 1.55;
+    }
+
+    .feedback.show { border-color: var(--line); background: #fbfcfa; }
+    .feedback strong { display: block; margin-bottom: 6px; }
+    .feedback.good strong { color: var(--good); }
+    .feedback.bad strong { color: var(--bad); }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .primary, .secondary {
+      min-height: 48px;
+      padding: 0 18px;
+      border-radius: 8px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .primary {
+      border: 0;
+      background: var(--accent);
+      color: white;
+    }
+
+    .secondary {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+    }
+
+    .primary:disabled { opacity: .45; cursor: default; }
+
+    .block {
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .block:first-child { padding-top: 0; }
+    .block:last-child { border-bottom: 0; padding-bottom: 0; }
+    .block h2 { margin-bottom: 12px; font-size: 1rem; }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 9px 0;
+    }
+
+    .side p {
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    .history {
+      display: grid;
+      gap: 10px;
+      max-height: 260px;
+      overflow: auto;
+    }
+
+    .mini {
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    .mini strong { display: block; margin-top: 5px; }
+
+    .result {
+      text-align: center;
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .result h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 8px; }
+
+    .final-stats {
+      margin: 20px auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .final-stats div {
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fbfcfa;
+    }
+
+    .final-stats span {
+      color: var(--muted);
+      font-size: .76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .final-stats strong { display: block; margin-top: 6px; }
+
+    .result-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .side { position: static; }
+    }
+
+    @media (max-width: 680px) {
+      .app { width: calc(100% - 20px); padding: 10px 0; }
+      .main, .side { padding: 16px; }
+      .start, .stats, .options, .final-stats { grid-template-columns: 1fr; }
+      .stats div { border-right: 0; border-bottom: 1px solid var(--line); }
+      .stats div:last-child { border-bottom: 0; }
+      #question { min-height: auto; }
+      .actions { justify-content: stretch; }
+      .primary, .secondary { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="main" id="main">
+      <header class="top">
+        <div>
+          <p class="eyebrow">Daily hard quantitative test</p>
+          <h1>100 MCQ Speed Quiz</h1>
+        </div>
+        <button class="ghost" id="restart" type="button" title="Restart">R</button>
+      </header>
+
+      <section class="start" id="startBox">
+        <div>
+          <label for="studentName">Student name</label>
+          <input id="studentName" type="text" placeholder="Enter your name before starting">
+        </div>
+        <button class="primary" id="startBtn" type="button">Start Today's Test</button>
+      </section>
+
+      <div class="stats">
+        <div><span>Question</span><strong id="count">0 / 100</strong></div>
+        <div><span>Score</span><strong id="score">0</strong></div>
+        <div><span>Accuracy</span><strong id="accuracy">0%</strong></div>
+        <div><span>Time</span><strong id="time">00:00</strong></div>
+        <div><span>Daily Code</span><strong id="dailyCode">-</strong></div>
+      </div>
+
+      <div class="track"><div class="bar" id="bar"></div></div>
+
+      <article class="card">
+        <div class="meta"><span class="badge">Hard</span><span id="topic">Waiting to start</span></div>
+        <h2 id="question">Enter your name and start the daily test.</h2>
+        <div class="options" id="options"></div>
+      </article>
+
+      <section class="feedback" id="feedback" aria-live="polite"></section>
+      <div class="actions"><button class="primary" id="next" type="button" disabled>Next Question</button></div>
+    </section>
+
+    <aside class="side">
+      <div class="block">
+        <h2>Today's Test</h2>
+        <div class="row"><span>Level</span><strong>Hard</strong></div>
+        <div class="row"><span>Questions</span><strong>100</strong></div>
+        <div class="row"><span>Change</span><strong>Daily</strong></div>
+      </div>
+
+      <div class="block">
+        <h2>Report</h2>
+        <p id="reportStatus">Reports save in this browser. Add a Google Apps Script URL in the code to send reports to Google Sheets.</p>
+      </div>
+
+      <div class="block">
+        <h2>Recent Reports</h2>
+        <div class="history" id="history"></div>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    // Paste your Google Apps Script Web App URL here when you connect Google Sheets.
+    const GOOGLE_SCRIPT_URL = "";
+    const TOTAL_QUESTIONS = 100;
+
+    const $ = id => document.getElementById(id);
+    const main = $("main");
+    const startBox = $("startBox");
+    const studentName = $("studentName");
+    const startBtn = $("startBtn");
+    const count = $("count");
+    const scoreEl = $("score");
+    const accuracy = $("accuracy");
+    const timeEl = $("time");
+    const dailyCode = $("dailyCode");
+    const bar = $("bar");
+    const topic = $("topic");
+    const questionEl = $("question");
+    const optionsEl = $("options");
+    const feedback = $("feedback");
+    const next = $("next");
+    const historyEl = $("history");
+    const reportStatus = $("reportStatus");
+
+    let questions = [];
+    let index = 0;
+    let score = 0;
+    let answered = 0;
+    let startedAt = null;
+    let timer = null;
+    let responses = [];
+
+    function todayKey() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function hashString(text) {
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function rng(seed) {
+      let t = seed >>> 0;
+      return function() {
+        t += 0x6D2B79F5;
+        let r = Math.imul(t ^ t >>> 15, 1 | t);
+        r ^= r + Math.imul(r ^ r >>> 7, 61 | r);
+        return ((r ^ r >>> 14) >>> 0) / 4294967296;
+      };
+    }
+
+    function pick(rand, min, max) {
+      return Math.floor(rand() * (max - min + 1)) + min;
+    }
+
+    function shuffle(arr, rand) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function fmt(n) {
+      if (Number.isInteger(n)) return String(n);
+      return String(Math.round(n * 100) / 100);
+    }
+
+    function makeOptions(answer, rand, suffix = "") {
+      const numeric = Number(answer);
+      const set = new Set([fmt(numeric) + suffix]);
+      const deltas = [1, 2, 3, 4, 5, 8, 10, 12, 15, 20, 25, 30, 40, 50];
+      while (set.size < 4) {
+        const sign = rand() > .5 ? 1 : -1;
+        const delta = deltas[pick(rand, 0, deltas.length - 1)];
+        let wrong = numeric + sign * delta;
+        if (numeric > 100) wrong = numeric + sign * delta * pick(rand, 2, 7);
+        if (wrong === numeric || wrong < 0) wrong = numeric + delta;
+        set.add(fmt(wrong) + suffix);
+      }
+      return shuffle([...set], rand);
+    }
+
+    function q(topicName, text, answer, solution, rand, suffix = "") {
+      return {
+        topic: topicName,
+        text,
+        answer: fmt(answer) + suffix,
+        options: makeOptions(answer, rand, suffix),
+        solution
+      };
+    }
+
+    function generateQuestions() {
+      const seed = hashString(todayKey());
+      const rand = rng(seed);
+      const list = [];
+
+      for (let n = 0; n < TOTAL_QUESTIONS; n++) {
+        const type = n % 20;
+        let a, b, c, d, ans, text, sol;
+
+        if (type === 0) {
+          a = pick(rand, 180, 950); b = pick(rand, 12, 38); c = pick(rand, 5, 18);
+          ans = Math.round(a * b / 100 - a * c / 100);
+          text = `${b}% of ${a} minus ${c}% of ${a} = ?`;
+          sol = `${b}% of ${a} = ${fmt(a*b/100)} and ${c}% of ${a} = ${fmt(a*c/100)}. Difference = ${fmt(a*b/100)} - ${fmt(a*c/100)} = ${fmt(ans)}.`;
+          list.push(q("Percentages", text, ans, sol, rand));
+        } else if (type === 1) {
+          a = pick(rand, 18, 55); b = pick(rand, 12, 48);
+          ans = (a + b) * (a - b);
+          text = `${a}^2 - ${b}^2 = ?`;
+          sol = `Use a^2 - b^2 = (a - b)(a + b). (${a} - ${b})(${a} + ${b}) = ${a-b} x ${a+b} = ${ans}.`;
+          list.push(q("Squares shortcut", text, ans, sol, rand));
+        } else if (type === 2) {
+          a = pick(rand, 4, 12); b = pick(rand, 3, 11); c = pick(rand, 30, 95);
+          ans = (c + a * b) / (a + b);
+          ans = Math.round(ans * 100) / 100;
+          text = `If ${a}x - ${a*b} = ${c} - ${b}x, find x.`;
+          sol = `${a}x + ${b}x = ${c} + ${a*b}. So ${a+b}x = ${c+a*b}, hence x = ${fmt(ans)}.`;
+          list.push(q("Linear equation", text, ans, sol, rand));
+        } else if (type === 3) {
+          a = pick(rand, 2, 7); b = pick(rand, 3, 9); c = pick(rand, 5, 13); d = pick(rand, 12, 28);
+          ans = c * d;
+          text = `Three values are in ratio ${a}:${b}:${c}. If the smallest part is ${a*d}, find the largest part.`;
+          sol = `One ratio unit = ${a*d} / ${a} = ${d}. Largest part = ${c} x ${d} = ${ans}.`;
+          list.push(q("Ratio", text, ans, sol, rand));
+        } else if (type === 4) {
+          a = pick(rand, 8, 18); b = pick(rand, 20, 42); c = pick(rand, 38, 72);
+          ans = Math.round((a*b + c) / (a + 1));
+          text = `Average of ${a} numbers is ${b}. If one number ${c} is added, approximate new average is ?`;
+          sol = `Old sum = ${a} x ${b} = ${a*b}. New sum = ${a*b+c}. New count = ${a+1}. Average = ${fmt((a*b+c)/(a+1))}.`;
+          list.push(q("Average", text, ans, sol, rand));
+        } else if (type === 5) {
+          a = pick(rand, 40, 120); b = pick(rand, 2, 8); c = pick(rand, 3, 9);
+          ans = Math.round(a / b * c);
+          text = `${c}/${b} of ${a} = ?`;
+          sol = `${a} / ${b} = ${fmt(a/b)}. Then ${fmt(a/b)} x ${c} = ${fmt(ans)}.`;
+          list.push(q("Fractions", text, ans, sol, rand));
+        } else if (type === 6) {
+          a = pick(rand, 35, 90); b = pick(rand, 15, 60); c = pick(rand, 8, 22);
+          ans = a * b + a * c;
+          text = `${a} x ${b} + ${a} x ${c} = ?`;
+          sol = `Factor ${a}: ${a} x (${b} + ${c}) = ${a} x ${b+c} = ${ans}.`;
+          list.push(q("Factoring", text, ans, sol, rand));
+        } else if (type === 7) {
+          a = pick(rand, 200, 900); b = pick(rand, 8, 24); c = pick(rand, 2, 5);
+          ans = a * b * c / 100;
+          text = `Simple interest on Rs ${a} at ${b}% for ${c} years = ?`;
+          sol = `SI = PRT/100 = ${a} x ${b} x ${c} / 100 = ${fmt(ans)}.`;
+          list.push(q("Simple interest", text, ans, sol, rand));
+        } else if (type === 8) {
+          a = pick(rand, 30, 90); b = pick(rand, 35, 110); c = pick(rand, 15, 60);
+          ans = Math.round((a + b) * c / 60);
+          text = `A train covers ${a + b} km in ${c} minutes. Speed in km/h = ?`;
+          sol = `${c} minutes = ${fmt(c/60)} hour. Speed = distance/time = ${a+b} x 60 / ${c} = ${fmt((a+b)*60/c)} km/h.`;
+          list.push(q("Speed", text, ans, sol, rand, " km/h"));
+        } else if (type === 9) {
+          a = pick(rand, 8, 20); b = pick(rand, 12, 30);
+          ans = Math.round((a * b) / (a + b) * 100) / 100;
+          text = `A can finish work in ${a} days and B in ${b} days. Together they finish in ?`;
+          sol = `Together time = ab/(a+b) = ${a*b}/(${a+b}) = ${fmt(ans)} days.`;
+          list.push(q("Time and work", text, ans, sol, rand, " days"));
+        } else if (type === 10) {
+          a = pick(rand, 8, 28); b = pick(rand, 2, 8);
+          ans = a * b * b;
+          text = `A resistor of ${a} Ohm carries ${b} A. Power I^2R = ?`;
+          sol = `Power = I^2R = ${b}^2 x ${a} = ${b*b} x ${a} = ${ans} W.`;
+          list.push(q("Electrical power", text, ans, sol, rand, " W"));
+        } else if (type === 11) {
+          a = pick(rand, 8, 30); b = pick(rand, 12, 36);
+          ans = Math.round((a*b)/(a+b) * 100) / 100;
+          text = `${a} Ohm and ${b} Ohm are in parallel. Equivalent resistance = ?`;
+          sol = `For two parallel resistors, R = R1R2/(R1+R2) = ${a*b}/${a+b} = ${fmt(ans)} Ohm.`;
+          list.push(q("Parallel resistance", text, ans, sol, rand, " Ohm"));
+        } else if (type === 12) {
+          a = pick(rand, 2, 9); b = pick(rand, 4, 16); c = pick(rand, 6, 20);
+          ans = a * (b + c);
+          text = `In series, ${b} Ohm and ${c} Ohm carry ${a} A. Total voltage = ?`;
+          sol = `Series resistance = ${b} + ${c} = ${b+c} Ohm. V = IR = ${a} x ${b+c} = ${ans} V.`;
+          list.push(q("Series circuit", text, ans, sol, rand, " V"));
+        } else if (type === 13) {
+          a = pick(rand, 20, 90) / 1000;
+          ans = a * 1000;
+          text = `${fmt(a)} A equals how many mA?`;
+          sol = `1 A = 1000 mA. ${fmt(a)} x 1000 = ${fmt(ans)} mA.`;
+          list.push(q("Unit conversion", text, ans, sol, rand, " mA"));
+        } else if (type === 14) {
+          a = pick(rand, 400, 2200); b = pick(rand, 10, 40);
+          ans = Math.round(a * (100 + b) / 100);
+          text = `A value ${a} increases by ${b}%. New value = ?`;
+          sol = `New value = ${a} x ${(100+b)}/100 = ${fmt(ans)}.`;
+          list.push(q("Percentage increase", text, ans, sol, rand));
+        } else if (type === 15) {
+          a = pick(rand, 600, 1600); b = pick(rand, 8, 30);
+          ans = Math.round(a * b / 100);
+          text = `Cost price is Rs ${a}, profit is ${b}%. Profit amount = ?`;
+          sol = `Profit = ${b}% of ${a} = ${a} x ${b}/100 = ${fmt(ans)}.`;
+          list.push(q("Profit", text, ans, sol, rand));
+        } else if (type === 16) {
+          a = pick(rand, 2, 6); b = pick(rand, 10, 35); c = pick(rand, 2, 8); d = pick(rand, 40, 80);
+          ans = Math.round((a*b + c*d) / (a+c) * 100) / 100;
+          text = `Mix ${a} L of ${b}% solution with ${c} L of ${d}% solution. New concentration = ?`;
+          sol = `Pure amount = ${a}x${b}% + ${c}x${d}% = ${fmt(a*b/100 + c*d/100)} L. Total = ${a+c} L. Concentration = ${fmt(ans)}%.`;
+          list.push(q("Mixture", text, ans, sol, rand, "%"));
+        } else if (type === 17) {
+          a = pick(rand, 2, 6); b = pick(rand, 3, 8); c = pick(rand, 1, 4);
+          ans = Math.pow(a, b - c);
+          text = `${a}^${b} / ${a}^${c} = ?`;
+          sol = `Same base division means subtract powers: ${a}^(${b}-${c}) = ${a}^${b-c} = ${ans}.`;
+          list.push(q("Indices", text, ans, sol, rand));
+        } else if (type === 18) {
+          a = pick(rand, 15, 60); b = pick(rand, 12, 36); c = pick(rand, 5, 14);
+          ans = a * b - c * c;
+          text = `${a} x ${b} - ${c}^2 = ?`;
+          sol = `${a} x ${b} = ${a*b} and ${c}^2 = ${c*c}. Difference = ${ans}.`;
+          list.push(q("Mixed arithmetic", text, ans, sol, rand));
+        } else {
+          a = pick(rand, 200, 900); b = pick(rand, 2, 8); c = pick(rand, 3, 9);
+          ans = Math.round((a / 1000) * b * c * 100) / 100;
+          text = `A ${a} W appliance runs ${b} hours daily for ${c} days. Energy used = ?`;
+          sol = `${a} W = ${fmt(a/1000)} kW. Time = ${b*c} h. Energy = ${fmt(a/1000)} x ${b*c} = ${fmt(ans)} kWh.`;
+          list.push(q("Electrical energy", text, ans, sol, rand, " kWh"));
+        }
+      }
+
+      return shuffle(list, rand).slice(0, TOTAL_QUESTIONS);
+    }
+
+    function formatTime(totalSeconds) {
+      const min = String(Math.floor(totalSeconds / 60)).padStart(2, "0");
+      const sec = String(totalSeconds % 60).padStart(2, "0");
+      return `${min}:${sec}`;
+    }
+
+    function updateStats() {
+      count.textContent = `${Math.min(index + 1, TOTAL_QUESTIONS)} / ${TOTAL_QUESTIONS}`;
+      scoreEl.textContent = score;
+      accuracy.textContent = answered ? `${Math.round(score / answered * 100)}%` : "0%";
+      bar.style.width = `${((index + 1) / TOTAL_QUESTIONS) * 100}%`;
+      dailyCode.textContent = todayKey().replaceAll("-", "");
+    }
+
+    function startTimer() {
+      clearInterval(timer);
+      startedAt = Date.now();
+      timer = setInterval(() => {
+        timeEl.textContent = formatTime(Math.floor((Date.now() - startedAt) / 1000));
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const item = questions[index];
+      topic.textContent = item.topic;
+      questionEl.textContent = item.text;
+      optionsEl.innerHTML = "";
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+      next.disabled = true;
+      next.textContent = index === TOTAL_QUESTIONS - 1 ? "Finish Test" : "Next Question";
+
+      item.options.forEach((choice, choiceIndex) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.type = "button";
+        btn.textContent = `${String.fromCharCode(65 + choiceIndex)}. ${choice}`;
+        btn.onclick = () => choose(choice, btn);
+        optionsEl.appendChild(btn);
+      });
+
+      updateStats();
+    }
+
+    function choose(choice, btn) {
+      const item = questions[index];
+      const correct = choice === item.answer;
+      answered++;
+      if (correct) score++;
+
+      responses.push({
+        no: index + 1,
+        topic: item.topic,
+        question: item.text,
+        selected: choice,
+        correctAnswer: item.answer,
+        isCorrect: correct
+      });
+
+      [...optionsEl.children].forEach(button => {
+        button.disabled = true;
+        if (button.textContent.replace(/^[A-D]\. /, "") === item.answer) button.classList.add("correct");
+      });
+
+      if (!correct) btn.classList.add("incorrect");
+
+      feedback.className = `feedback show ${correct ? "good" : "bad"}`;
+      feedback.innerHTML = correct
+        ? `<strong>Correct.</strong>${item.solution}`
+        : `<strong>Incorrect. Hand solution:</strong>${item.solution}`;
+      next.disabled = false;
+      updateStats();
+    }
+
+    function saveLocalReport(report) {
+      const reports = JSON.parse(localStorage.getItem("dailyQuizReports") || "[]");
+      reports.unshift(report);
+      localStorage.setItem("dailyQuizReports", JSON.stringify(reports.slice(0, 20)));
+      renderHistory();
+    }
+
+    async function sendToGoogleSheets(report) {
+      if (!GOOGLE_SCRIPT_URL) return "local";
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(report)
+        });
+        return "sent";
+      } catch (error) {
+        return "failed";
+      }
+    }
+
+    function downloadCSV(report) {
+      const wrong = responses.filter(r => !r.isCorrect).map(r => `"Q${r.no}: ${r.question} | Your: ${r.selected} | Answer: ${r.correctAnswer}"`).join("\n");
+      const csv = [
+        "Name,Date,Score,Total,Accuracy,Time,Daily Code",
+        `"${report.name}",${report.date},${report.score},${report.total},${report.accuracy},${report.timeTaken},${report.dailyCode}`,
+        "",
+        "Wrong Questions",
+        wrong || "None"
+      ].join("\n");
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `quiz-report-${report.date}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    async function finish() {
+      clearInterval(timer);
+      const seconds = Math.floor((Date.now() - startedAt) / 1000);
+      const report = {
+        name: studentName.value.trim() || "Student",
+        date: todayKey(),
+        dailyCode: todayKey().replaceAll("-", ""),
+        score,
+        total: TOTAL_QUESTIONS,
+        accuracy: `${Math.round(score / TOTAL_QUESTIONS * 100)}%`,
+        timeTaken: formatTime(seconds),
+        wrongCount: TOTAL_QUESTIONS - score,
+        responses
+      };
+
+      saveLocalReport(report);
+      const sheetStatus = await sendToGoogleSheets(report);
+      const sheetText = sheetStatus === "sent"
+        ? "Report sent to Google Sheets."
+        : sheetStatus === "failed"
+          ? "Report saved locally, but Google Sheets sending failed."
+          : "Report saved locally. Connect Google Sheets when ready.";
+
+      main.innerHTML = `
+        <section class="result">
+          <h2>Test Complete</h2>
+          <p>${report.name}, you scored ${score} out of ${TOTAL_QUESTIONS}.</p>
+          <div class="final-stats">
+            <div><span>Accuracy</span><strong>${report.accuracy}</strong></div>
+            <div><span>Wrong</span><strong>${report.wrongCount}</strong></div>
+            <div><span>Time</span><strong>${report.timeTaken}</strong></div>
+            <div><span>Daily Code</span><strong>${report.dailyCode}</strong></div>
+          </div>
+          <p>${sheetText}</p>
+          <div class="result-actions">
+            <button class="primary" onclick="location.reload()">Take Again</button>
+            <button class="secondary" id="csvBtn" type="button">Download CSV Report</button>
+          </div>
+        </section>`;
+
+      document.getElementById("csvBtn").onclick = () => downloadCSV(report);
+    }
+
+    function renderHistory() {
+      const reports = JSON.parse(localStorage.getItem("dailyQuizReports") || "[]");
+      historyEl.innerHTML = reports.length ? "" : "<p>No reports yet.</p>";
+      reports.slice(0, 6).forEach(r => {
+        const div = document.createElement("div");
+        div.className = "mini";
+        div.innerHTML = `<span>${r.date} | ${r.name}</span><strong>${r.score}/${r.total} (${r.accuracy})</strong>`;
+        historyEl.appendChild(div);
+      });
+    }
+
+    startBtn.onclick = () => {
+      if (!studentName.value.trim()) {
+        studentName.focus();
+        feedback.className = "feedback show bad";
+        feedback.innerHTML = "<strong>Name required.</strong>Enter your name so the report can be saved correctly.";
+        return;
+      }
+      questions = generateQuestions();
+      index = 0;
+      score = 0;
+      answered = 0;
+      responses = [];
+      startBox.style.display = "none";
+      startTimer();
+      renderQuestion();
+    };
+
+    next.onclick = () => {
+      if (index === TOTAL_QUESTIONS - 1) finish();
+      else {
+        index++;
+        renderQuestion();
+      }
+    };
+
+    $("restart").onclick = () => location.reload();
+    dailyCode.textContent = todayKey().replaceAll("-", "");
+    renderHistory();
+    updateStats();
+  </script>
+</body>
+</html>
